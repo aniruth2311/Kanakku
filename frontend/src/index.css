@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+  --kanakku-bg: #070914;
+  --kanakku-surface: #0e1227;
+  --kanakku-surface-elevated: #141a36;
+  --kanakku-border: rgba(226, 232, 255, 0.09);
+  --kanakku-cyan: #22d3ee;
+  --kanakku-ultraviolet: #8b5cf6;
+  --kanakku-gold: #e5c17b;
+  --kanakku-ice: #eef2ff;
+  --kanakku-muted: #9aa6d1;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--kanakku-bg);
+  color: var(--kanakku-ice);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--kanakku-bg);
+  color: var(--kanakku-ice);
+  overflow-x: hidden;
+  letter-spacing: 0.005em;
+}
+
+.font-display {
+  font-family: 'Outfit', system-ui, sans-serif;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.glass-surface {
+  background: rgba(14, 18, 39, 0.78);
+  border: 1px solid rgba(226, 232, 255, 0.09);
+  backdrop-filter: blur(14px);
+}
+
+.surface-card {
+  background: #0e1227;
+  border: 1px solid rgba(226, 232, 255, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

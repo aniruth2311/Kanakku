@@ -1,0 +1,26 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+database/*.db
+database/*.db-journal
+database/*.sqlite*
+database/.synthetic_seed_credentials.json
+__pycache__/
+*.pyc
+.venv/
+.playwright-cli/
+DRAFT_firestore.rules
+
+# Google AI Studio internal artifacts
+.aistudio/
+
+# Unused Firebase applet configuration
+firebase-applet-config.json
+
+database/*.db-shm
+database/*.db-wal

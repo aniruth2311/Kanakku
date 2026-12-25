@@ -1,0 +1,15 @@
+{
+  "dataset_total_records": 228,
+  "train_records": 178,
+  "validation_records": 50,
+  "categorization_accuracy": 0.9,
+  "anomaly_detection": {
+    "true_positives": 5,
+    "false_positives": 2,
+    "true_negatives": 43,
+    "false_negatives": 0,
+    "precision": 0.7143,
+    "recall": 1.0,
+    "f1_score": 0.8333
+  }
+}

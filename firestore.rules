@@ -1,0 +1,255 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'aniruth2311@gmail.com'
+      );
+    }
+
+    function isValidTimestampOnCreate(data) {
+      return data.createdAt == request.time && data.updatedAt == request.time;
+    }
+
+    function isValidTimestampOnUpdate(data) {
+      return data.createdAt == existing().createdAt && data.updatedAt == request.time;
+    }
+
+    function isValidUserPublic(data, userId) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.role is string && data.role in ['ADMIN', 'FINANCIAL_ANALYST', 'USER'];
+    }
+
+    function isValidUserPrivate(data, userId) {
+      return data.keys().hasAll(['ownerId', 'email', 'fullName', 'username', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'fullName', 'username', 'designation', 'country', 'preferredCurrency', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 64
+        && (!('designation' in data) || (data.designation is string && data.designation.size() <= 120))
+        && (!('country' in data) || (data.country is string && data.country.size() <= 80))
+        && (!('preferredCurrency' in data) || (data.preferredCurrency is string && data.preferredCurrency.size() <= 12));
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.keys().hasAll(['ownerId', 'type', 'amount', 'currency', 'category', 'isManualCategory', 'merchant', 'description', 'occurredAt', 'source', 'riskScore', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'type', 'amount', 'currency', 'category', 'isManualCategory', 'merchant', 'description', 'occurredAt', 'source', 'riskScore', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.type is string && data.type in ['INCOME', 'EXPENSE']
+        && data.amount is number && data.amount > 0 && data.amount <= 1000000000
+        && data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 12
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 64
+        && data.isManualCategory is bool
+        && data.merchant is string && data.merchant.size() >= 1 && data.merchant.size() <= 140
+        && data.description is string && data.description.size() <= 300
+        && data.occurredAt is string && data.occurredAt.size() >= 4 && data.occurredAt.size() <= 40
+        && data.source is string && data.source in ['MANUAL', 'CSV']
+        && data.riskScore is number && data.riskScore >= 0 && data.riskScore <= 100;
+    }
+
+    function isValidBudget(data, userId) {
+      return data.keys().hasAll(['ownerId', 'category', 'monthlyLimit', 'currency', 'periodMonth', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'category', 'monthlyLimit', 'currency', 'periodMonth', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 64
+        && data.monthlyLimit is number && data.monthlyLimit > 0 && data.monthlyLimit <= 1000000000
+        && data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 12
+        && data.periodMonth is string && data.periodMonth.size() >= 4 && data.periodMonth.size() <= 16;
+    }
+
+    function isValidGoal(data, userId) {
+      return data.keys().hasAll(['ownerId', 'title', 'targetAmount', 'currentAmount', 'currency', 'targetDate', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'targetAmount', 'currentAmount', 'currency', 'targetDate', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.targetAmount is number && data.targetAmount > 0 && data.targetAmount <= 1000000000
+        && data.currentAmount is number && data.currentAmount >= 0 && data.currentAmount <= 1000000000
+        && data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 12
+        && data.targetDate is string && data.targetDate.size() >= 4 && data.targetDate.size() <= 40
+        && data.status is string && data.status in ['ACTIVE', 'COMPLETED', 'PAUSED'];
+    }
+
+    function isValidAlert(data, userId) {
+      return data.keys().hasAll(['ownerId', 'transactionId', 'riskScore', 'severity', 'reason', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'transactionId', 'riskScore', 'severity', 'reason', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isValidId(data.transactionId)
+        && data.riskScore is number && data.riskScore >= 0 && data.riskScore <= 100
+        && data.severity is string && data.severity in ['LOW', 'MEDIUM', 'HIGH']
+        && data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 400
+        && data.status is string && data.status in ['OPEN', 'REVIEWING', 'CLEARED', 'CONFIRMED_SUSPICIOUS', 'ESCALATED'];
+    }
+
+    // Connection probe document (read-only)
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Trusted Admin registry
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Public non-PII user display profile
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid);
+      allow create: if isValidId(userId)
+        && isValidUserPublic(incoming(), userId)
+        && isValidTimestampOnCreate(incoming())
+        && (isAdmin() || (isOwner(userId) && incoming().role == 'USER'));
+      allow update: if isValidId(userId)
+        && isValidUserPublic(incoming(), userId)
+        && isValidTimestampOnUpdate(incoming())
+        && incoming().ownerId == existing().ownerId
+        && (
+          isAdmin() ||
+          (isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      // Isolated PII private profile
+      match /private/profile {
+        allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && (isOwner(userId) || isAdmin())
+          && isValidUserPrivate(incoming(), userId)
+          && isValidTimestampOnCreate(incoming());
+        allow update: if isValidId(userId)
+          && (isOwner(userId) || isAdmin())
+          && isValidUserPrivate(incoming(), userId)
+          && isValidTimestampOnUpdate(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'fullName', 'username', 'designation', 'country', 'preferredCurrency', 'updatedAt']);
+        allow delete: if isValidId(userId) && isAdmin();
+      }
+
+      // Personal financial transactions
+      match /transactions/{transactionId} {
+        allow get: if isValidId(userId) && isValidId(transactionId) && (isOwner(userId) || isAdmin());
+        allow list: if isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid && userId == request.auth.uid);
+        allow create: if isValidId(userId) && isValidId(transactionId)
+          && isOwner(userId)
+          && isValidTransaction(incoming(), userId)
+          && isValidTimestampOnCreate(incoming());
+        allow update: if isValidId(userId) && isValidId(transactionId)
+          && isValidTransaction(incoming(), userId)
+          && isValidTimestampOnUpdate(incoming())
+          && incoming().ownerId == existing().ownerId
+          && (
+            isAdmin() ||
+            (isOwner(userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly(['category', 'isManualCategory', 'merchant', 'description', 'amount', 'type', 'occurredAt', 'updatedAt']))
+          );
+        allow delete: if isValidId(userId) && isValidId(transactionId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Personal monthly budgets
+      match /budgets/{budgetId} {
+        allow get: if isValidId(userId) && isValidId(budgetId) && (isOwner(userId) || isAdmin());
+        allow list: if isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid && userId == request.auth.uid);
+        allow create: if isValidId(userId) && isValidId(budgetId)
+          && isOwner(userId)
+          && isValidBudget(incoming(), userId)
+          && isValidTimestampOnCreate(incoming());
+        allow update: if isValidId(userId) && isValidId(budgetId)
+          && isValidBudget(incoming(), userId)
+          && isValidTimestampOnUpdate(incoming())
+          && incoming().ownerId == existing().ownerId
+          && (
+            isAdmin() ||
+            (isOwner(userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly(['monthlyLimit', 'category', 'currency', 'periodMonth', 'updatedAt']))
+          );
+        allow delete: if isValidId(userId) && isValidId(budgetId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Personal savings goals
+      match /goals/{goalId} {
+        allow get: if isValidId(userId) && isValidId(goalId) && (isOwner(userId) || isAdmin());
+        allow list: if isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid && userId == request.auth.uid);
+        allow create: if isValidId(userId) && isValidId(goalId)
+          && isOwner(userId)
+          && isValidGoal(incoming(), userId)
+          && isValidTimestampOnCreate(incoming());
+        allow update: if isValidId(userId) && isValidId(goalId)
+          && isValidGoal(incoming(), userId)
+          && isValidTimestampOnUpdate(incoming())
+          && incoming().ownerId == existing().ownerId
+          && (
+            isAdmin() ||
+            (isOwner(userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'targetAmount', 'currentAmount', 'targetDate', 'status', 'updatedAt']))
+          );
+        allow delete: if isValidId(userId) && isValidId(goalId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Suspicious activity alerts (terminal states locked for non-admins)
+      match /alerts/{alertId} {
+        allow get: if isValidId(userId) && isValidId(alertId) && (isOwner(userId) || isAdmin());
+        allow list: if isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid && userId == request.auth.uid);
+        allow create: if isValidId(userId) && isValidId(alertId)
+          && (isOwner(userId) || isAdmin())
+          && isValidAlert(incoming(), userId)
+          && isValidTimestampOnCreate(incoming());
+        allow update: if isValidId(userId) && isValidId(alertId)
+          && isValidAlert(incoming(), userId)
+          && isValidTimestampOnUpdate(incoming())
+          && incoming().ownerId == existing().ownerId
+          && (
+            isAdmin() ||
+            (isOwner(userId)
+              && !(existing().status in ['CLEARED', 'CONFIRMED_SUSPICIOUS'])
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          );
+        allow delete: if isValidId(userId) && isValidId(alertId) && isAdmin();
+      }
+    }
+  }
+}

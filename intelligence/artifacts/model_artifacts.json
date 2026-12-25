@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "train_count": 178,
+  "validation_count": 50,
+  "category_priors": {
+    "Food": -1.5282,
+    "Shopping": -2.2973,
+    "Travel": -1.8745,
+    "Healthcare": -2.7568,
+    "Education": -2.9392,
+    "Utilities": -2.1507,
+    "Entertainment": -2.4692,
+    "Housing": -2.5337,
+    "Salary": -3.1623,
+    "Investment": -3.6323,
+    "Others": -2.7568
+  },
+  "category_token_log_probs": {
+    "Food": {
+      "lunch": 0.8266,
+      "family": -0.1289,
+      "with": -0.1289,
+      "kitchen": 0.8266,
+      "and": 1.6957,
+      "breakfast": 0.4589,
+      "sagar": 0.8266,
+      "harvest": 0.2076,
+      "route": -0.1289,
+      "udupi": 0.8266,
+      "produce": 0.6596,
+      "mart": 0.2076,
+      "dinner": -0.1289,
+      "fresh": 0.6596,
+      "groceries": 0.6596,
+      "tokai": 0.4589,
+      "daily": 0.2076,
+      "market": 0.6596,
+      "beans": 0.4589,
+      "blue": 0.4589,
+      "organic": 0.2076,
+      "pantry": 0.2076,
+      "basket": 0.6596,
+      "bistro": -0.1289,
+      "filter": 0.8266,
+      "coffee": 1.3062,
+      "roasters": 0.4589,
+      "weekly": 0.6596,
+      "spice": -0.1289,
+      "essentials": 0.2076
+    },
+    "Shopping": {
+      "decathlon": 0.7073,
+      "reference": -0.679,
+      "shoes": 0.7073,
+      "and": 1.5723,
+      "gear": 0.7073,
+      "workwear": 0.4196,
+      "apparel": 0.4196,
+      "urban": 0.4196,
+      "accessories": 0.4196,
+      "seasonal": 0.4196,
+      "store": 0.4196,
+      "books": -0.679,
+      "croma": 0.4196,
+      "digital": 0.4196,
+      "running": 0.7073,
+      "loom": 0.4196,
+      "sports": 0.7073,
+      "bookworm": -0.679,
+      "corner": -0.679,
+      "cables": 0.4196,
+      "stationery": -0.679,
+      "clothing": 0.4196
+    },
+    "Travel": {
+      "pass": 0.4445,
+      "metro": 0.4445,
+      "flight": 0.8012,
+      "rail": 0.4445,
+      "up": 0.4445,
+      "services": 0.108,
+      "airlines": 0.8012,
+      "domestic": 0.8012,
+      "shell": 0.8012,
+      "city": 0.108,
+      "transfer": 0.108,
+      "booking": 0.8012,
+      "top": 0.4445,
+      "fuel": 1.443,
+      "indigo": 0.8012,
+      "mobility": 0.8012,
+      "ride": 0.108,
+      "cab": 0.108,
+      "monthly": 0.4445,
+      "transit": 1.0635,
+      "refill": 0.8012,
+      "airport": 0.108
+    },
+    "Healthcare": {
+      "checkup": 0.1959,
+      "medicines": 0.4191,
+      "replacement": 0.4191,
+      "preventive": 0.1959,
+      "optical": 0.4191,
+      "pharmacy": 0.4191,
+      "health": 0.1959,
+      "prescription": 1.0069,
+      "lens": 0.4191,
+      "aster": 0.1959,
+      "clearview": 0.4191,
+      "apollo": 0.4191,
+      "diagnostics": 0.1959,
+      "annual": 0.1959
+    },
+    "Education": {
+      "quant": 0.6463,
+      "financial": 0.6463,
+      "handbook": 0.464,
+      "technical": 0.464,
+      "engineering": 0.464,
+      "workshop": 0.6463,
+      "modeling": 0.6463,
+      "press": 0.464,
+      "academy": 0.6463
+    },
+    "Utilities": {
+      "water": 1.3,
+      "power": 0.6714,
+      "fibernet": 0.6714,
+      "high": 0.6714,
+      "municipal": 0.6714,
+      "utility": 0.6714,
+      "bescom": 0.6714,
+      "plan": 0.6714,
+      "broadband": 0.6714,
+      "board": 0.6714,
+      "bill": 0.6714,
+      "speed": 0.6714,
+      "electricity": 0.6714,
+      "monthly": 0.6714,
+      "internet": 0.6714,
+      "grid": 0.6714,
+      "settlement": 0.6714
+    },
+    "Entertainment": {
+      "pass": 0.5329,
+      "weekend": 0.5329,
+      "concert": 0.5329,
+      "evening": 0.5329,
+      "streaming": 0.5329,
+      "media": 0.5329,
+      "hall": 0.5329,
+      "movie": 0.5329,
+      "tickets": 0.5329,
+      "subscription": 0.5329,
+      "symphony": 0.5329,
+      "pvr": 0.5329,
+      "monthly": 0.5329,
+      "streamvault": 0.5329,
+      "cinemas": 0.5329
+    },
+    "Housing": {
+      "rent": 0.8364,
+      "prestige": 0.8364,
+      "society": 0.8364,
+      "apartment": 0.8364,
+      "monthly": 1.465,
+      "residency": 0.8364,
+      "homecare": 0.8364,
+      "maintenance": 1.465
+    },
+    "Salary": {
+      "credit": 0.9061,
+      "northstar": 0.9061,
+      "payroll": 0.9061,
+      "ltd": 0.9061,
+      "monthly": 0.9061,
+      "pvt": 0.9061,
+      "systems": 0.9061
+    },
+    "Investment": {
+      "dividend": 1.1137,
+      "index": 0.5259,
+      "quarterly": 0.5259,
+      "nifty": 0.5259,
+      "payout": 0.5259
+    },
+    "Others": {
+      "foundation": 0.1627,
+      "courier": 0.3859,
+      "and": 0.3859,
+      "greenearth": 0.1627,
+      "contribution": 0.1627,
+      "fee": 0.3859,
+      "dispatch": 0.3859,
+      "national": 0.3859,
+      "service": 0.9736,
+      "desk": 0.3859,
+      "civic": 0.3859,
+      "postal": 0.3859,
+      "charitable": 0.1627,
+      "document": 0.9736,
+      "renewal": 0.3859
+    }
+  },
+  "category_stats": {
+    "Housing": {
+      "mean": 13221.66,
+      "median": 11525.37,
+      "std": 10676.24
+    },
+    "Others": {
+      "mean": 401.48,
+      "median": 526.47,
+      "std": 328.13
+    },
+    "Travel": {
+      "mean": 2388.26,
+      "median": 930.52,
+      "std": 3270.76
+    },
+    "Entertainment": {
+      "mean": 242.45,
+      "median": 24.73,
+      "std": 387.22
+    },
+    "Food": {
+      "mean": 492.57,
+      "median": 28.42,
+      "std": 678.97
+    },
+    "Utilities": {
+      "mean": 1596.59,
+      "median": 1176.95,
+      "std": 995.57
+    },
+    "Healthcare": {
+      "mean": 853.23,
+      "median": 43.63,
+      "std": 1271.41
+    },
+    "Shopping": {
+      "mean": 1889.07,
+      "median": 1547.31,
+      "std": 1998.11
+    },
+    "Education": {
+      "mean": 1557.07,
+      "median": 33.61,
+      "std": 2220.26
+    }
+  }
+}

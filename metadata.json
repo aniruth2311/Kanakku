@@ -1,0 +1,6 @@
+{
+  "name": "Kanakku",
+  "description": "Financial intelligence platform for expense clarity, suspicious activity detection, cash-flow forecasting, and personalized financial insights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
